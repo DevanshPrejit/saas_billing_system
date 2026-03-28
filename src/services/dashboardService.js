@@ -1,12 +1,9 @@
-const { simpleExecute } = require('../config/database');
+const ordsClient = require('../config/ordsClient');
 
-/**
- * Retrieves the dashboard summary from vw_dashboard_summary
- */
 const getDashboardSummary = async () => {
-  const statement = `SELECT * FROM vw_dashboard_summary`;
-  const result = await simpleExecute(statement, {});
-  return result.rows; 
+  const response = await ordsClient.get('/dashboard');
+  // ORDS collection datasets are usually located in the 'items' array
+  return response.data.items || response.data;
 };
 
 module.exports = {

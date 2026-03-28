@@ -1,35 +1,18 @@
-const { simpleExecute, oracledb } = require('../config/database');
+const ordsClient = require('../config/ordsClient');
 
-/**
- * Generates an invoice for a specific subscription by calling proc_generate_invoice
- * @param {Object} invoiceData
- */
 const generateInvoice = async ({ p_subscription_id }) => {
-  const statement = `
-    BEGIN
-      proc_generate_invoice(
-        p_subscription_id => :p_subscription_id,
-        p_invoice_id => :p_invoice_id
-      );
-    END;
-  `;
-
-  const binds = {
-    p_subscription_id,
-    p_invoice_id: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER }
+  const payload = {
+    subscriptionId: p_subscription_id
   };
 
-  const result = await simpleExecute(statement, binds);
-  return result.outBinds.p_invoice_id;
+  const response = await ordsClient.post('/invoices/generate', payload);
+  return response.data.invoiceId;
 };
 
-/**
- * Retrieves pending invoices from vw_pending_invoices
- */
 const getPendingInvoices = async () => {
-  const statement = `SELECT * FROM vw_pending_invoices`;
-  const result = await simpleExecute(statement, {});
-  return result.rows;
+  const response = await ordsClient.get('/invoices/pending');
+  // ORDS collection datasets are usually located in the 'items' array
+  return response.data.items || response.data;
 };
 
 module.exports = {
