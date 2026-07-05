@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BillingOps — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:oklch(0.12 0.005 260);
+  --panel:oklch(0.16 0.005 260);
+  --panel2:oklch(0.14 0.005 260);
+  --line:oklch(0.28 0.005 260);
+  --line-soft:oklch(0.22 0.005 260);
+  --text:oklch(0.98 0 0);
+  --text-2:oklch(0.85 0 0);
+  --text-3:oklch(0.75 0 0);
+  --muted:oklch(0.65 0 0);
+  --faint:oklch(0.55 0 0);
+  --faint2:oklch(0.5 0 0);
+  --accent:oklch(0.75 0.15 165);
+  --accent-hover:oklch(0.8 0.15 165);
+  --blue:oklch(0.65 0.15 220);
+  --amber:oklch(0.75 0.18 60);
+  --red:oklch(0.7 0.15 25);
+  --red-bright:oklch(0.65 0.19 25);
+  --mono:'Geist Mono',monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Geist',system-ui,sans-serif}
+input,select,button{font-family:'Geist',system-ui,sans-serif}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.layout{display:flex;min-height:100vh}
+.sidebar{width:212px;flex:none;background:var(--panel2);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:9px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.brand-mark{width:28px;height:28px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:var(--bg);font-weight:700;font-size:14px}
+.brand-name{font-weight:600;font-size:14px}
+.nav{padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.nav-label{padding:4px 10px 8px;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;background:transparent;border:none;text-align:left;width:100%}
+.nav-item:hover{background:oklch(0.2 0.005 260)}
+.nav-item.active{background:oklch(0.22 0.005 260);color:var(--text)}
+.nav-item .ic{width:15px;text-align:center}
+.sidebar-foot{margin-top:auto;padding:14px 18px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10px;line-height:1.7;color:var(--faint2)}
+
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 26px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.topbar-title{font-size:16px;font-weight:600}
+.btn-primary{padding:8px 16px;border-radius:8px;background:var(--accent);color:var(--bg);font-size:12.5px;font-weight:600;cursor:pointer;border:none}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-primary:disabled{opacity:.5;cursor:default}
+
+.screen{padding:24px 26px;display:none}
+.screen.active{display:block}
+
+.offline{margin-bottom:18px;display:none;font-family:var(--mono);font-size:11.5px;color:var(--red);background:oklch(0.6 0.2 25 / 0.1);border:1px solid oklch(0.5 0.15 25 / 0.5);border-radius:10px;padding:11px 14px;line-height:1.6}
+body.api-down .offline{display:block}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpi-label{font-size:12px;color:var(--muted);font-weight:500}
+.kpi-value{margin-top:8px;font-size:24px;font-weight:700}
+.kpi-sub{margin-top:4px;font-size:11px}
+
+.grid-2{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-top:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.card-title{font-size:13px;font-weight:600}
+.card-src{font-family:var(--mono);font-size:10px;color:var(--faint)}
+
+.pend-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line-soft)}
+.pend-num{font-size:12.5px;font-weight:500}
+.pend-meta{font-size:11px;color:var(--muted)}
+.pend-meta.overdue{color:var(--red-bright)}
+.pend-amt{font-size:12.5px;font-weight:600}
+.link-btn{margin-top:14px;display:block;width:100%;padding:8px 12px;border-radius:8px;border:1px solid oklch(0.75 0.15 165 / 0.4);background:transparent;color:var(--accent);font-size:12px;font-weight:600;text-align:center;cursor:pointer}
+.link-btn:hover{background:oklch(0.75 0.15 165 / 0.1)}
+
+.logcard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:20px}
+.logcard-head{display:flex;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--line)}
+.logcard-title{font-size:12.5px;font-weight:600}
+.logbody{padding:10px 16px;font-family:var(--mono);font-size:11px;line-height:2.1;color:var(--text-3)}
+.log-time{color:var(--faint2)}
+.log-ok{color:var(--accent)}
+.log-err{color:var(--red-bright)}
+
+.table{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.thead,.trow{display:grid;gap:12px;padding:11px 18px;align-items:center}
+.thead{border-bottom:1px solid var(--line);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.trow{padding:12px 18px;border-bottom:1px solid var(--line-soft);font-size:13px}
+.cols-users{grid-template-columns:64px 1.3fr 1.7fr 1fr 110px 210px}
+.cols-subs{grid-template-columns:64px 1.3fr 1fr 90px 110px 1fr 150px}
+.cols-invs{grid-template-columns:120px 1.3fr 1fr 110px 100px 130px 110px}
+.mono-cell{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.name-cell{font-weight:500}
+.dim-cell{color:var(--text-3)}
+.tstate{padding:24px 18px;font-size:12.5px;color:var(--muted)}
+.tstate.error{color:var(--red)}
+
+.badge{padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600;display:inline-block}
+.badge.ACTIVE,.badge.PAID,.badge.SUCCESS{color:var(--accent);background:oklch(0.75 0.15 165 / 0.12)}
+.badge.TRIALING{color:var(--blue);background:oklch(0.65 0.15 220 / 0.12)}
+.badge.PAST_DUE,.badge.FAILED,.badge.OVERDUE{color:var(--red);background:oklch(0.6 0.2 25 / 0.14)}
+.badge.SUSPENDED,.badge.OPEN,.badge.PENDING{color:var(--amber);background:oklch(0.75 0.18 60 / 0.12)}
+.badge.CANCELLED,.badge.EXPIRED,.badge.PAUSED{color:oklch(0.6 0 0);background:oklch(0.5 0 0 / 0.15)}
+
+.row-actions{display:flex;gap:8px}
+.btn-ghost{padding:5px 11px;border-radius:7px;border:1px solid var(--line);background:transparent;font-size:11.5px;font-weight:500;color:var(--text-2);cursor:pointer}
+.btn-ghost:hover{border-color:oklch(0.45 0 0)}
+.btn-accent-ghost{padding:5px 11px;border-radius:7px;border:1px solid oklch(0.75 0.15 165 / 0.4);background:transparent;font-size:11.5px;font-weight:500;color:var(--accent);cursor:pointer}
+.btn-accent-ghost:hover{background:oklch(0.75 0.15 165 / 0.1)}
+.btn-danger-ghost{padding:5px 11px;border-radius:7px;border:1px solid oklch(0.4 0.12 25);background:transparent;font-size:11.5px;font-weight:500;color:var(--red);cursor:pointer}
+.btn-danger-ghost:hover{background:oklch(0.6 0.2 25 / 0.12)}
+.btn-pay{padding:5px 12px;border-radius:7px;background:var(--accent);border:none;font-size:11.5px;font-weight:600;color:var(--bg);cursor:pointer}
+.btn-pay:hover{background:var(--accent-hover)}
+button:disabled{opacity:.5;cursor:default}
+
+.sql-note{margin-top:10px;font-family:var(--mono);font-size:10.5px;color:var(--faint2)}
+
+.plans-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.plan-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.plan-card.featured{border-color:oklch(0.75 0.15 165 / 0.5)}
+.plan-head{display:flex;justify-content:space-between;align-items:center}
+.plan-name{font-size:14px;font-weight:600}
+.plan-id{font-family:var(--mono);font-size:9.5px;color:var(--faint)}
+.plan-price{font-size:26px;font-weight:700}
+.plan-cycle{font-size:12px;color:var(--muted)}
+.plan-trial{font-size:11.5px;color:var(--muted)}
+.plan-features{display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:var(--text-2)}
+.plan-feature{display:flex;gap:8px;align-items:baseline}
+.plan-feature .tick{color:var(--accent);font-size:11px}
+.plan-foot{margin-top:auto;padding-top:8px;border-top:1px solid var(--line-soft);font-size:11.5px;color:var(--muted)}
+
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:none;align-items:center;justify-content:center}
+.modal-backdrop.open{display:flex}
+.modal{width:420px;background:var(--panel);border:1px solid oklch(0.32 0.005 260);border-radius:16px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:14px}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.modal-title{font-size:15px;font-weight:600}
+.modal-x{cursor:pointer;color:var(--muted);font-size:16px;padding:2px 6px;background:none;border:none}
+.modal-sql{font-family:var(--mono);font-size:10.5px;color:var(--accent);background:oklch(0.75 0.15 165 / 0.08);border:1px solid oklch(0.75 0.15 165 / 0.25);border-radius:8px;padding:8px 12px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field-label{font-size:12px;color:var(--text-3);font-weight:500}
+.field input,.field select{background:oklch(0.22 0.005 260);border:1px solid oklch(0.32 0.005 260);border-radius:8px;padding:9px 12px;color:var(--text);font-size:13px;outline:none;width:100%}
+.field input:focus,.field select:focus{border-color:oklch(0.75 0.15 165 / 0.6)}
+.form{display:flex;flex-direction:column;gap:11px}
+.add-card-btn{padding:9px 12px;border-radius:8px;border:1px dashed oklch(0.4 0.005 260);background:transparent;font-size:12.5px;color:var(--accent);cursor:pointer;text-align:center;width:100%}
+.add-card-btn:hover{background:oklch(0.75 0.15 165 / 0.08)}
+.modal-err{display:none;font-family:var(--mono);font-size:11px;color:var(--red);background:oklch(0.6 0.2 25 / 0.1);border:1px solid oklch(0.5 0.15 25 / 0.5);border-radius:8px;padding:9px 12px;line-height:1.6}
+.modal-err.show{display:block}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
+.btn-cancel{padding:8px 16px;border-radius:8px;border:1px solid oklch(0.32 0.005 260);background:transparent;font-size:12.5px;font-weight:500;color:var(--text-2);cursor:pointer}
+.btn-submit{padding:8px 18px;border-radius:8px;background:var(--accent);color:var(--bg);font-size:12.5px;font-weight:600;cursor:pointer;border:none}
+.btn-submit:hover{background:var(--accent-hover)}
+
+.toast{position:fixed;right:22px;bottom:22px;z-index:60;max-width:440px;background:oklch(0.18 0.005 260);border:1px solid oklch(0.75 0.15 165 / 0.4);border-radius:12px;padding:13px 16px;box-shadow:0 12px 40px rgba(0,0,0,.5);animation:toastIn .18s ease-out;display:none}
+.toast.show{display:block}
+.toast.err{border-color:oklch(0.5 0.15 25)}
+.toast-title{font-size:12.5px;font-weight:600;color:var(--accent)}
+.toast.err .toast-title{color:var(--red)}
+.toast-body{margin-top:4px;font-family:var(--mono);font-size:11px;color:var(--text-3);line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- ══════════ SIDEBAR ══════════ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">B</div>
+      <span class="brand-name">BillingOps</span>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">Manage</div>
+      <button class="nav-item active" data-tab="overview"><span class="ic">▦</span>Overview</button>
+      <button class="nav-item" data-tab="users"><span class="ic">◔</span>Users</button>
+      <button class="nav-item" data-tab="subs"><span class="ic">⟳</span>Subscriptions</button>
+      <button class="nav-item" data-tab="invoices"><span class="ic">▤</span>Invoices</button>
+      <button class="nav-item" data-tab="plans"><span class="ic">◈</span>Plans</button>
+    </nav>
+    <div class="sidebar-foot">ORACLE · ORDS<br>localhost:3000/api</div>
+  </aside>
+
+  <!-- ══════════ MAIN ══════════ -->
+  <main class="main">
+    <div class="topbar">
+      <span class="topbar-title" id="tab-title">Overview</span>
+      <button class="btn-primary" id="header-action">+ New user</button>
+    </div>
+
+    <!-- ─────── OVERVIEW ─────── -->
+    <section class="screen active" id="screen-overview" data-screen-label="Overview">
+      <div class="offline">Cannot reach the API at <b>/api</b>. Start the Node server (saas_billing_system) and serve this page from it — see README-INTEGRATION.md.</div>
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Revenue collected</div>
+          <div class="kpi-value" id="kpi-revenue">—</div>
+          <div class="kpi-sub" style="color:var(--accent)" id="kpi-revenue-sub"></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Active subscriptions</div>
+          <div class="kpi-value" id="kpi-active">—</div>
+          <div class="kpi-sub" style="color:var(--blue)" id="kpi-trialing"></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Pending invoices</div>
+          <div class="kpi-value" id="kpi-pending">—</div>
+          <div class="kpi-sub" style="color:var(--amber)" id="kpi-pending-sub"></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Past due</div>
+          <div class="kpi-value" id="kpi-pastdue">—</div>
+          <div class="kpi-sub" style="color:var(--red-bright)" id="kpi-pastdue-sub"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Totals</span>
+            <span class="card-src">vw_dashboard_summary</span>
+          </div>
+          <div id="totals-body" style="display:flex;flex-direction:column;gap:2px"></div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column">
+          <div class="card-head">
+            <span class="card-title">Pending invoices</span>
+            <span class="card-src">vw_pending_invoices</span>
+          </div>
+          <div id="pending-list"></div>
+          <button class="link-btn" style="margin-top:auto" id="go-invoices">Go to invoices →</button>
+        </div>
+      </div>
+
+      <div class="logcard">
+        <div class="logcard-head">
+          <span class="logcard-title">API activity</span>
+          <span class="card-src">this session · newest first</span>
+        </div>
+        <div class="logbody" id="log-body"><div style="color:var(--faint2)">No API calls yet.</div></div>
+      </div>
+    </section>
+
+    <!-- ─────── USERS ─────── -->
+    <section class="screen" id="screen-users" data-screen-label="Users">
+      <div class="table">
+        <div class="thead cols-users">
+          <span>ID</span><span>Name</span><span>Email</span><span>Country</span><span>Status</span><span>Actions</span>
+        </div>
+        <div id="users-body"><div class="tstate">Loading users…</div></div>
+      </div>
+      <div class="sql-note">actions call: proc_create_user · proc_update_user_status</div>
+    </section>
+
+    <!-- ─────── SUBSCRIPTIONS ─────── -->
+    <section class="screen" id="screen-subs" data-screen-label="Subscriptions">
+      <div class="table">
+        <div class="thead cols-subs">
+          <span>ID</span><span>User</span><span>Plan</span><span>Cycle</span><span>Status</span><span>Next billing</span><span>Actions</span>
+        </div>
+        <div id="subs-body"><div class="tstate">Loading subscriptions…</div></div>
+      </div>
+      <div class="sql-note">GET /subscriptions/active → vw_active_subscriptions (ACTIVE + TRIALING only) · actions call: proc_create_subscription · proc_cancel_subscription</div>
+    </section>
+
+    <!-- ─────── INVOICES ─────── -->
+    <section class="screen" id="screen-invoices" data-screen-label="Invoices">
+      <div class="table">
+        <div class="thead cols-invs">
+          <span>Number</span><span>User</span><span>Plan</span><span>Total</span><span>Status</span><span>Due</span><span>Action</span>
+        </div>
+        <div id="invoices-body"><div class="tstate">Loading invoices…</div></div>
+      </div>
+      <div class="sql-note">GET /invoices/pending → vw_pending_invoices (OPEN only) · actions call: proc_generate_invoice (fn_get_plan_price + fn_calculate_tax) · proc_process_payment</div>
+    </section>
+
+    <!-- ─────── PLANS ─────── -->
+    <section class="screen" id="screen-plans" data-screen-label="Plans">
+      <div class="plans-grid" id="plans-grid"></div>
+      <div class="sql-note">SUBSCRIPTION_PLANS + PLAN_FEATURES (seed data — static, no GET /plans endpoint yet) · pricing centralized in fn_get_plan_price</div>
+    </section>
+  </main>
+</div>
+
+<!-- ══════════ MODAL ══════════ -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <span class="modal-title" id="modal-title"></span>
+      <button class="modal-x" id="modal-close">✕</button>
+    </div>
+    <div class="modal-sql" id="modal-sql"></div>
+    <div class="form" id="modal-form"></div>
+    <div class="modal-err" id="modal-err"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="modal-cancel">Cancel</button>
+      <button class="btn-submit" id="modal-submit">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TOAST ══════════ -->
+<div class="toast" id="toast">
+  <div class="toast-title" id="toast-title"></div>
+  <div class="toast-body" id="toast-body"></div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/billing-admin.js"></script>
+</body>
+</html>

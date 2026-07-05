@@ -1,5 +1,10 @@
-node_modules/
-.env
-logs/
-*.log
+# OS / editor junk
 .DS_Store
+Thumbs.db
+desktop.ini
+
+# Vercel
+.vercel/
+
+# Node (if a proxy is added later)
+node_modules/

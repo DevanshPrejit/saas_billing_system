@@ -1,49 +1,53 @@
-# SaaS Subscription & Billing System API
+# SaaS Billing System
 
-This is the backend for the SaaS Subscription & Billing System, built with Node.js and Express. It connects to an Oracle Database to execute pre-defined PL/SQL procedures, functions, and views for managing the business logic layer.
+A database-first SaaS subscription & billing backend built on **Oracle APEX / ORDS**, with a custom admin dashboard frontend. Simulates the billing architecture of a real SaaS company: users subscribe to plans, invoices are generated, payments are processed, and a dashboard reports live metrics — with all business logic living in Oracle PL/SQL, not application code.
 
-## Project Architecture
+**Live demo:** _(Vercel URL here after deploy)_
 
-- **Node.js & Express**: Framework and application server
-- **Oracle DB (`oracledb`)**: Driver used to connect to Oracle Database
-- **SwaggerUI**: Interactive API documentation
+## Architecture
 
-## Setup Instructions
+```
+Frontend (HTML/CSS/JS)  →  ORDS REST API (/billing/*)  →  Oracle PL/SQL procedures / views  →  Oracle DB (12 tables, 3NF)
+```
 
-1. **Install Dependencies**
-   ```bash
-   npm install
-   ```
+No application server — the browser talks directly to Oracle REST Data Services. Every write goes through a stored procedure; every read comes from an analytical view.
 
-2. **Environment Variables**
-   Create a `.env` file based on `.env.example` (or configure your own):
-   ```env
-   DB_USER=MY_SCHEMA
-   DB_PASSWORD=my_secret_password
-   DB_CONNECTION_STRING=localhost:1521/XEPDB1
-   PORT=3000
-   ```
+## Core lifecycle
 
-3. **Start the Development Server**
-   ```bash
-   npm run dev
-   ```
+User → Subscription → Invoice → Payment → Dashboard
 
-4. **View API Documentation**
-   Once started, the Swagger Docs will be available at `http://localhost:3000/api-docs`.
+| Layer | Objects |
+|---|---|
+| Tables (3NF) | USERS, SUBSCRIPTION_PLANS, PLAN_FEATURES, SUBSCRIPTIONS, SUBSCRIPTION_HISTORY, INVOICES, INVOICE_LINE_ITEMS, PAYMENTS, PAYMENT_METHODS, USAGE_TRACKING, TAX_RATES, AUDIT_LOG |
+| Procedures | proc_create_user, proc_update_user_status, proc_create_subscription, proc_cancel_subscription, proc_generate_invoice, proc_process_payment, proc_add_payment_method |
+| Functions | fn_get_plan_price, fn_calculate_tax |
+| Views | vw_dashboard_summary, vw_active_subscriptions, vw_pending_invoices |
+| REST | ORDS module `billing.v1` — 11 endpoints (see INTEGRATION-STEPS.md) |
 
-## Available Endpoints
+## Repository layout
 
-- `POST /api/users` - Create user
-- `PATCH /api/users/:id/status` - Update user status
-- `POST /api/payment-methods` - Add payment method
-- `POST /api/subscriptions` - Create subscription
-- `GET /api/subscriptions/active` - Get active subscriptions
-- `POST /api/subscriptions/:id/cancel` - Cancel subscription
-- `POST /api/api/invoices/generate` - Generate invoice
-- `GET /api/invoices/pending` - Get pending invoices
-- `POST /api/payments/process` - Process payment
-- `GET /api/dashboard` - Get dashboard statistics
+```
+billing-admin.html        Admin dashboard (single page)
+js/api.js                 REST client (fetch → ORDS)
+js/billing-admin.js       UI logic
+billing_api_setup.sql     Views + ORDS module definition (run in SQL Workshop)
+db_scripts/               Table DDL, seed data, reset script
+db_scripts/plsql/         All PL/SQL procedure/function sources
+deploy/                   Clean static bundle for hosting (Vercel)
+INTEGRATION-STEPS.md      How frontend ↔ ORDS wiring works + endpoint map
+DEPLOY.md                 Deployment runbook
+```
 
-## License
-MIT
+`billing_api_security*.sql` are an experimental API-key layer, currently not applied.
+
+## Run it yourself
+
+1. Oracle APEX workspace (free at apex.oracle.com) with RESTful Services enabled
+2. Run the DDL + seeds from `db_scripts/` (order: tables 01→12, then seeds), then the PL/SQL in `db_scripts/plsql/`
+3. Run `billing_api_setup.sql` in SQL Workshop → SQL Scripts
+4. Set `API_URL` in `js/api.js` to your ORDS base URL and add your origin to the module's *Origins Allowed*
+5. Serve the frontend: `python -m http.server 8000` → http://localhost:8000/billing-admin.html
+
+## Design principles
+
+Business logic inside PL/SQL; pricing and tax computed only in `fn_get_plan_price` / `fn_calculate_tax`; financial rows are never deleted (status changes only); referential integrity enforced by FKs; views are read-only reporting.
