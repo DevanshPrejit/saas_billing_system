@@ -2,7 +2,7 @@
 
 A database-first SaaS subscription & billing backend built on **Oracle APEX / ORDS**, with a custom admin dashboard frontend. Simulates the billing architecture of a real SaaS company: users subscribe to plans, invoices are generated, payments are processed, and a dashboard reports live metrics — with all business logic living in Oracle PL/SQL, not application code.
 
-**Live demo:** _(Vercel URL here after deploy)_
+**Live demo:** (https://billingops-gamma.vercel.app/)
 
 ## Architecture
 
@@ -16,13 +16,13 @@ No application server — the browser talks directly to Oracle REST Data Service
 
 User → Subscription → Invoice → Payment → Dashboard
 
-| Layer | Objects |
-|---|---|
+| Layer        | Objects                                                                                                                                                                      |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Tables (3NF) | USERS, SUBSCRIPTION_PLANS, PLAN_FEATURES, SUBSCRIPTIONS, SUBSCRIPTION_HISTORY, INVOICES, INVOICE_LINE_ITEMS, PAYMENTS, PAYMENT_METHODS, USAGE_TRACKING, TAX_RATES, AUDIT_LOG |
-| Procedures | proc_create_user, proc_update_user_status, proc_create_subscription, proc_cancel_subscription, proc_generate_invoice, proc_process_payment, proc_add_payment_method |
-| Functions | fn_get_plan_price, fn_calculate_tax |
-| Views | vw_dashboard_summary, vw_active_subscriptions, vw_pending_invoices |
-| REST | ORDS module `billing.v1` — 11 endpoints (see INTEGRATION-STEPS.md) |
+| Procedures   | proc_create_user, proc_update_user_status, proc_create_subscription, proc_cancel_subscription, proc_generate_invoice, proc_process_payment, proc_add_payment_method          |
+| Functions    | fn_get_plan_price, fn_calculate_tax                                                                                                                                          |
+| Views        | vw_dashboard_summary, vw_active_subscriptions, vw_pending_invoices                                                                                                           |
+| REST         | ORDS module `billing.v1` — 11 endpoints (see INTEGRATION-STEPS.md)                                                                                                           |
 
 ## Repository layout
 
@@ -48,7 +48,7 @@ The first iteration used a Node.js/Express gateway between the frontend and the 
 1. Oracle APEX workspace (free at apex.oracle.com) with RESTful Services enabled
 2. Run the DDL + seeds from `db_scripts/` (order: tables 01→12, then seeds), then the PL/SQL in `db_scripts/plsql/`
 3. Run `billing_api_setup.sql` in SQL Workshop → SQL Scripts
-4. Set `API_URL` in `js/api.js` to your ORDS base URL and add your origin to the module's *Origins Allowed*
+4. Set `API_URL` in `js/api.js` to your ORDS base URL and add your origin to the module's _Origins Allowed_
 5. Serve the frontend: `python -m http.server 8000` → http://localhost:8000/billing-admin.html
 
 ## Design principles
