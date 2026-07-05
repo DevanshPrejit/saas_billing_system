@@ -135,4 +135,7 @@ const API = {
     async getDashboardMetrics() {
         const result = await this.request('/dashboard');
         const items = result.data.items || [];
-        result.data = it
+        result.data = items.length > 0 ? items[0] : {};
+        return result;
+    }
+};
