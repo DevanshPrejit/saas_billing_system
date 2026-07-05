@@ -27,18 +27,21 @@ User → Subscription → Invoice → Payment → Dashboard
 ## Repository layout
 
 ```
-billing-admin.html        Admin dashboard (single page)
-js/api.js                 REST client (fetch → ORDS)
-js/billing-admin.js       UI logic
-billing_api_setup.sql     Views + ORDS module definition (run in SQL Workshop)
-db_scripts/               Table DDL, seed data, reset script
-db_scripts/plsql/         All PL/SQL procedure/function sources
-deploy/                   Clean static bundle for hosting (Vercel)
-INTEGRATION-STEPS.md      How frontend ↔ ORDS wiring works + endpoint map
-DEPLOY.md                 Deployment runbook
+billing-admin.html               Admin dashboard (single page)
+js/api.js                        REST client (fetch → ORDS)
+js/billing-admin.js              UI logic
+billing_api_setup.sql            Views + ORDS module definition (run in SQL Workshop)
+db_scripts/                      Table DDL (01-12), seed data, reset script
+db_scripts/plsql/                All PL/SQL procedure/function sources
+deploy/                          Clean static bundle for hosting (Vercel)
+saas_billing_system_script.sql   Original APEX workspace export (source of db_scripts/)
+INTEGRATION-STEPS.md             Frontend ↔ ORDS wiring + endpoint map
+DEPLOY.md                        Deployment runbook
 ```
 
-`billing_api_security*.sql` are an experimental API-key layer, currently not applied.
+## Project history
+
+The first iteration used a Node.js/Express gateway between the frontend and the database (visible in earlier commits). It was replaced with direct ORDS REST integration — one less moving part, and it keeps the database as the single owner of all business logic.
 
 ## Run it yourself
 
