@@ -37,7 +37,16 @@ export default async function handler(req, res) {
         payment_method_id: paymentMethodId,
       }),
     });
-    const init = await initResp.json();
+    const initText = await initResp.text();
+    let init;
+    try {
+      init = JSON.parse(initText);
+    } catch {
+      console.error('ORDS returned non-JSON, status', initResp.status, ':', initText.slice(0, 200));
+      return res.status(502).json({
+        message: `ORDS returned ${initResp.status} with non-JSON body — check ORDS_BASE`,
+      });
+    }
     if (!initResp.ok) {
       return res.status(400).json({ message: init.message || 'Payment initiation failed' });
     }
