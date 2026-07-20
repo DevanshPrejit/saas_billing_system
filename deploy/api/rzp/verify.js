@@ -17,9 +17,11 @@ async function settleInOracle(paymentId, txnRef, success, failureReason) {
   const resp = await fetch(`${process.env.ORDS_BASE}/payments/settle`, {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json',
-      'X-Api-Secret': process.env.ORDS_API_SECRET,
-    },
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'User-Agent': 'Mozilla/5.0 (compatible; billing-ops-vercel/1.0)',
+        'X-Api-Secret': process.env.ORDS_API_SECRET,
+      },
     body: JSON.stringify({
       payment_id: paymentId,
       gateway_txn_ref: txnRef,
