@@ -330,7 +330,8 @@
         `<div class="field"><span class="field-label">Payment method ID</span>
            <input id="f-method" type="number" placeholder="e.g. 1">
          </div>
-         <button type="button" class="add-card-btn" id="f-addcard">+ Add Visa •••• 4242 for this user — proc_add_payment_method</button>`,
+         <button type="button" class="add-card-btn" id="f-addcard">+ Add Visa •••• 4242 for this user — proc_add_payment_method</button>
+<button type="button" class="add-card-btn" id="f-rzp">Pay with Razorpay (test mode) — real gateway flow</button>`,
       onSubmit: async () => {
         const invId = Number($('f-inv').value);
         const methodId = Number($('f-method').value);
@@ -345,6 +346,16 @@
       }
     });
     $('f-inv').value = String(inv.invoice_id);
+    $('f-rzp').addEventListener('click', () => {
+      const invId = Number($('f-inv').value);
+      const methodId = Number($('f-method').value);
+      if (!methodId) return modalError('Enter a payment method ID, or add a card first.');
+      closeModal();
+      payWithRazorpay(invId, methodId, {
+        onDone: (result) => { toast('Razorpay', `Result: ${result}`); refreshAll(); },
+        onError: (msg) => toast('Razorpay error', msg, true),
+      });
+    });
     $('f-addcard').addEventListener('click', async () => {
       const chosen = state.invoices.find((x) => x.invoice_id === Number($('f-inv').value));
       if (!chosen) return;
